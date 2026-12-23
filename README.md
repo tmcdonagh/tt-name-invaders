@@ -95,6 +95,10 @@ make strict   # also checks every rule of the game (takes a while)
 
 `make strict` stops passing once you change how the game looks or plays. That's fine.
 
+## AI Usage
+
+This project uses AI heavily. Thomas McDonagh came up with the idea, chose what the game should do, including the shields, and approved the design. Claude (Opus 5.6) wrote the Verilog, the tests and the documentation, apart from the parts listed under Credits.
+
 ## Credits
 
 - `gamepad_pmod.v` is by Pat Deegan of [Psychogenic Technologies](https://github.com/psychogenic/gamepad-pmod) (Apache 2.0), unchanged.
@@ -103,4 +107,4 @@ make strict   # also checks every rule of the game (takes a while)
 - The project layout is Tiny Tapeout's [Verilog template](https://github.com/TinyTapeout/ttsky-verilog-template) (Apache 2.0).
 - The idea comes from Space Invaders (Taito, 1978). No code or graphics from it are used.
 
-Everything else is by Thomas McDonagh. License: [Apache 2.0](LICENSE).
+The rest was made for this project, as described under AI Usage. License: [Apache 2.0](LICENSE).
