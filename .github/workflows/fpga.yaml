@@ -2,8 +2,6 @@ name: fpga
 
 on:
   push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
-    branches: none
   workflow_dispatch:
 
 jobs:
@@ -15,5 +13,11 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Check the name
+        run: python3 test/check_name.py
+
       - name: FPGA bitstream for TT ASIC Sim (ICE40UP5K)
         uses: TinyTapeout/tt-gds-action/fpga/ice40up5k@ttsky27a
+
+      - name: Check that it's fast enough for VGA
+        run: python3 test/check_speed.py build/02-nextpnr.log

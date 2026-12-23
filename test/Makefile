@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v game.v picture.v letter.v hvsync_generator.v gamepad_pmod.v
 
 ifneq ($(GATES),yes)
 
@@ -34,12 +34,25 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
+# The name of the design, from info.yaml:
+TOP_MODULE := $(shell sed -n 's/^ *top_module: *"\([^"]*\)".*/\1/p' ../info.yaml)
+COMPILE_ARGS += -DTOP_MODULE=$(TOP_MODULE)
+
+ifeq ($(WAVES),1)
+COMPILE_ARGS += -DWAVES
+endif
+
 # Include the testbench sources:
 VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
 
-# List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = test
+# The test modules to run, separated by commas and without the .py suffix.
+# "make strict" also checks every rule of the game.
+COCOTB_TEST_MODULES ?= test
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
+
+.PHONY: strict
+strict:
+	$(MAKE) COCOTB_TEST_MODULES=test,strict

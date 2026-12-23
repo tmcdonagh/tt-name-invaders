@@ -7,14 +7,19 @@
 module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
+  // It is off by default because a few pictures make a big file: run "make WAVES=1" to get it.
+`ifdef WAVES
   initial begin
     $dumpfile("tb.fst");
     $dumpvars(0, tb);
     #1;
   end
+`endif
 
   // Wire up the inputs and outputs:
-  reg clk;
+  reg clk = 0;
+  always #20 clk = !clk;  // 25 MHz. Made here because it is much faster than in Python.
+
   reg rst_n;
   reg ena;
   reg [7:0] ui_in;
@@ -27,8 +32,8 @@ module tb ();
   wire VGND = 1'b0;
 `endif
 
-  // Replace tt_um_example with your module name:
-  tt_um_example user_project (
+  // The design. The Makefile gets its name from top_module in info.yaml.
+  `TOP_MODULE user_project (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
@@ -45,5 +50,30 @@ module tb ();
       .clk    (clk),      // clock
       .rst_n  (rst_n)     // not reset
   );
+
+  // A simple monitor. When asked, it records the pins for one whole picture, starting when the
+  // vertical sync pulse ends, and writes them to picture.hex for vga.py to look at.
+  localparam CLOCKS = 800 * 525;
+  reg [7:0] picture[0:CLOCKS-1];
+  reg record = 0;  // set by vga.py
+  reg recorded = 0;  // changes when picture.hex is ready
+  reg recording = 0;
+  reg vsync_before = 1;
+  integer n = 0;
+
+  // Pins are read halfway through each clock, when they have settled.
+  always @(negedge clk) begin
+    vsync_before <= uo_out[3];
+    if (recording || (record && !vsync_before && uo_out[3])) begin
+      picture[n] = uo_out;
+      n = n + 1;
+      recording = n < CLOCKS;
+      if (!recording) begin
+        n = 0;
+        $writememh("picture.hex", picture);
+        recorded = !recorded;
+      end
+    end
+  end
 
 endmodule
