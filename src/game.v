@@ -52,7 +52,7 @@ module game (
 );
 
   // Try changing these. Positions and speeds are in pixels, and times in pictures (60 a second).
-  localparam [1:0] LIVES = 3;
+  localparam [1:0] LIVES = 3;  // 3 at most
   localparam [9:0] SHIP_SPEED = 4;
   localparam [9:0] SHOT_SPEED = 8;  // has to be 8 or less, or shots jump over things
   localparam [9:0] BOMB_SPEED = 4;
@@ -156,8 +156,8 @@ module game (
 
       end else begin
         // The ship
-        if (go_left && ship_x != 0) ship_x <= ship_x - SHIP_SPEED;
-        if (go_right && ship_x != SHIP_END) ship_x <= ship_x + SHIP_SPEED;
+        if (go_left && ship_x >= SHIP_SPEED) ship_x <= ship_x - SHIP_SPEED;
+        if (go_right && ship_x <= SHIP_END - SHIP_SPEED) ship_x <= ship_x + SHIP_SPEED;
         if (ship_x < 64) demo_right <= 1;
         if (ship_x > SHIP_END - 64) demo_right <= 0;
 
