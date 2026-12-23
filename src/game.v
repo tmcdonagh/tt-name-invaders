@@ -207,7 +207,8 @@ module game (
         bomb_ready <= 1;
       end
 
-      if (shot_on && letter_hit) begin
+      // The picture is a few clocks behind, so check that the letter isn't gone already.
+      if (shot_on && letter_hit && alive[letter_number]) begin
         alive[letter_number] <= 0;
         remaining <= remaining - 1;
         shot_on <= 0;

@@ -150,6 +150,17 @@ async def shot_takes_one_letter(dut):
 
 
 @cocotb.test()
+async def letters_count_once(dut):
+    """A shot that keeps going, like in challenge 4 of the README, must not count a letter twice."""
+    game = await new_game(dut)
+    for n in range(4):
+        game.shot_x, game.shot_y, game.shot_on = 136 + 14, 48 + 48 * n + 24, 1
+        await game.pictures(2)
+    gone = 32 - bin(game.alive).count("1")
+    assert gone == 4 and (game.remaining, game.score) == (28, 4)
+
+
+@cocotb.test()
 async def firing(dut):
     game = await new_game(dut)
     game.alive = 1
